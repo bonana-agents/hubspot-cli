@@ -6,6 +6,7 @@ import { fileURLToPath } from 'url';
 import os from 'os';
 import { runHubspot } from '../lib/run.js';
 import { parseGlobalFlags, loadEnvFile, buildEnv, deriveEnvName } from '../lib/env.js';
+import { verifyPortal } from '../lib/portal.js';
 import { pullObject, pullAllObjects, fetchObjectBundle, readObjectBundle, listLocalObjectFiles, objectFullBundlePath } from '../lib/objects.js';
 import { diffObjectBundles, hasDifferences, formatObjectDiff } from '../lib/diff.js';
 import { pushObject } from '../lib/push.js';
@@ -76,6 +77,10 @@ if (args[0] === 'skill' && args[1] === 'install') {
   console.log(`Installed to ${targetPath}`);
   process.exit(0);
 }
+
+// Every command below talks to a portal, including the pass-through to the
+// hubspot binary, so check the token's portal once before any of them run.
+await verifyPortal(env, currentEnvName);
 
 // objects pull <type> / --all
 if (args[0] === 'objects' && args[1] === 'pull') {

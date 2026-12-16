@@ -27,6 +27,8 @@ hubspot-cli objects pull --all --env production         # loads .env.production 
 hubspot-cli objects pull --all --env-path .env.staging   # load a specific file
 ```
 
+Set `HUBSPOT_PORTAL_ID` next to the token to guard against a `.env.<name>` holding another portal's token: when set, every command first checks the token's portal and stops on a mismatch, before anything is pulled, diffed or pushed. It requires `HUBSPOT_ACCESS_TOKEN`; unset means no check. If a command fails with "portal mismatch", fix the `.env` file rather than unsetting the variable.
+
 ## Global flags
 
 | Flag | Applies to | Description |

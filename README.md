@@ -86,20 +86,24 @@ Because `hubspot-cli` wraps the official `hubspot` binary directly, it inherits 
 | Variable | Description |
 |---|---|
 | `HUBSPOT_ACCESS_TOKEN` | Private App / service key access token. Same variable name the official `hubspot` binary itself reads — this wrapper does not rename or translate it. |
+| `HUBSPOT_PORTAL_ID` | Optional. The portal ID (Hub ID) the token must belong to. When set, every command except `--help` and `skill install` first looks up the token's portal (`GET /account-info/v3/details`) and stops with an error if it doesn't match, before anything is pulled, diffed or pushed. This catches a `.env.<name>` that holds another portal's token, which would otherwise apply that environment's manifest IDs to the wrong portal. Requires `HUBSPOT_ACCESS_TOKEN`; leave it unset to skip the check. |
 
 ### .env files
 
 ```bash
 # .env
 HUBSPOT_ACCESS_TOKEN=pat-na1-...
+HUBSPOT_PORTAL_ID=12345678   # optional, see above
 ```
+
+Copy `.env.example` to get started.
 
 ```bash
 hubspot-cli objects pull --all --env-path .env.staging
 hubspot-cli objects pull --all --env production        # loads .env.production if present
 ```
 
-In CI, set `HUBSPOT_ACCESS_TOKEN` directly as a secret; no `.env` file needed.
+In CI, set `HUBSPOT_ACCESS_TOKEN` directly as a secret, and `HUBSPOT_PORTAL_ID` as a variable if you want the portal check; no `.env` file needed.
 
 ---
 

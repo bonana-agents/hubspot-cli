@@ -27,7 +27,9 @@ hubspot-cli objects pull --all --env production         # loads .env.production 
 hubspot-cli objects pull --all --env-path .env.staging   # load a specific file
 ```
 
-Set `HUBSPOT_PORTAL_ID` next to the token to guard against a `.env.<name>` holding another portal's token: when set, every command first checks the token's portal and stops on a mismatch, before anything is pulled, diffed or pushed. It requires `HUBSPOT_ACCESS_TOKEN`; unset means no check. If a command fails with "portal mismatch", fix the `.env` file rather than unsetting the variable.
+Set `HUBSPOT_PORTAL_ID` next to the token to guard against a `.env.<name>` holding another portal's token: when set, every command first checks the token's portal and warns on a mismatch, before anything is pulled, diffed or pushed. In a terminal it asks `Continue against portal <id>? [y/N]`; without one (CI, an agent's shell) it stops before doing anything unless `--ignore-portal-mismatch` is passed. It needs `HUBSPOT_ACCESS_TOKEN`; unset means no check.
+
+When a command stops with "Warning: portal mismatch", show the user both portal IDs from the warning and ask whether to continue against the token's portal. Only rerun with `--ignore-portal-mismatch` if the user says yes; never add the flag on your own.
 
 ## Global flags
 
@@ -35,6 +37,7 @@ Set `HUBSPOT_PORTAL_ID` next to the token to guard against a `.env.<name>` holdi
 |---|---|---|
 | `--env <name>` | all | Manifest key; loads `.env.<name>` if present |
 | `--env-path <path>` | all | Load a specific `.env` file |
+| `--ignore-portal-mismatch` | all | Continue when the token's portal differs from `HUBSPOT_PORTAL_ID`; only after the user agrees |
 | `--dir <path>` | all | Override the default `hubspot/objects` / `hubspot/associations` directory |
 | `--all` | pull/diff/push | Operate on every local or discoverable item |
 | `--full` | `objects pull` | Include HubSpot-defined (`hubspotDefined: true`) properties too — sparse (custom-only) is the default |

@@ -17,7 +17,7 @@ import {
 } from '../lib/associations.js';
 import { fetchObjectValidations, fetchPropertyValidations, fetchValidationRule, setValidationRule } from '../lib/validations.js';
 
-const { remaining: args, envFile, envName, dir, all, full, both, force } = parseGlobalFlags(process.argv.slice(2));
+const { remaining: args, envFile, envName, dir, all, full, both, force, ignorePortalMismatch } = parseGlobalFlags(process.argv.slice(2));
 
 loadEnvFile(envFile, envName);
 const env = buildEnv();
@@ -80,7 +80,7 @@ if (args[0] === 'skill' && args[1] === 'install') {
 
 // Every command below talks to a portal, including the pass-through to the
 // hubspot binary, so check the token's portal once before any of them run.
-await verifyPortal(env, currentEnvName);
+await verifyPortal(env, currentEnvName, { ignoreMismatch: ignorePortalMismatch });
 
 // objects pull <type> / --all
 if (args[0] === 'objects' && args[1] === 'pull') {

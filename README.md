@@ -86,7 +86,7 @@ Because `hubspot-cli` wraps the official `hubspot` binary directly, it inherits 
 | Variable | Description |
 |---|---|
 | `HUBSPOT_ACCESS_TOKEN` | Private App / service key access token. Same variable name the official `hubspot` binary itself reads — this wrapper does not rename or translate it. |
-| `HUBSPOT_PORTAL_ID` | Optional. The portal ID (Hub ID) the token must belong to. When set, every command except `--help` and `skill install` first looks up the token's portal (`GET /account-info/v3/details`) and stops with an error if it doesn't match, before anything is pulled, diffed or pushed. This catches a `.env.<name>` that holds another portal's token, which would otherwise apply that environment's manifest IDs to the wrong portal. Requires `HUBSPOT_ACCESS_TOKEN`; leave it unset to skip the check. |
+| `HUBSPOT_PORTAL_ID` | Optional. The portal ID (Hub ID) the token must belong to. When set, every command except `--help` and `skill install` first looks up the token's portal (`GET /account-info/v3/details`) and warns if it doesn't match, before anything is pulled, diffed or pushed. In a terminal it then asks whether to continue (default no); without a terminal, as in CI, it stops unless `--ignore-portal-mismatch` is passed. If the check itself can't run (no token, lookup fails), it warns and continues. This catches a `.env.<name>` that holds another portal's token, which would otherwise apply that environment's manifest IDs to the wrong portal. Needs `HUBSPOT_ACCESS_TOKEN`; leave it unset to skip the check. |
 
 ### .env files
 
@@ -114,6 +114,7 @@ In CI, set `HUBSPOT_ACCESS_TOKEN` directly as a secret, and `HUBSPOT_PORTAL_ID` 
 | `--env <name>` | Environment name (manifest key, loads `.env.<name>` if present) |
 | `--env-path <path>` | Load a specific `.env` file |
 | `--dir <path>` | Override the default source/target directory |
+| `--ignore-portal-mismatch` | Continue when the token belongs to another portal than `HUBSPOT_PORTAL_ID` (still prints the warning, never asks) |
 | `--all` | Operate on all items of that resource type |
 | `--full` | On `objects pull`, include HubSpot-defined properties too (default: custom-only) |
 | `--both` | On `objects pull`, write both the tailored sparse bundle and a `<type>.full.json` full reference in one run |
